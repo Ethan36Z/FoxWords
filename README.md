@@ -10,7 +10,7 @@ FoxWords is a small Chinese-English vocabulary learning web app. It combines a R
 - Word books by exam level (中考, 高考, 四级, 六级, 考研, 雅思, 托福); new study words come from the chosen book
 - Daily word practice with 认识 / 不认识 / 太简单 answers; words you miss are tracked as unfamiliar and can be mixed back into later batches (纯新词 / 穿插 / 纯不熟悉词 in Settings); words marked 太简单 never come back
 - Word and example pronunciation through the browser's built-in speech synthesis
-- Settings in two drawers: Appearance (font size; day, night and eye-care themes; day/night can follow the system) and Study (daily goal up to 500, study mix, example-first)
+- Settings in two drawers: Appearance (font size; day, night and eye-care themes; day/night can follow the system; an accent colour, stored on the server and shared with FoxWords Lens) and Study (daily goal up to 500, study mix, example-first)
 - Static pattern practice content
 - Story generation from recent notebook words (Corvus API v1)
 

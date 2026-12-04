@@ -1,0 +1,20 @@
+{
+  "blue":   {"label": "湖蓝",
+             "light": {"accent": "#3a8ee6", "hover": "#2b7bd0", "ink": "#ffffff", "soft": "#e5f0fc", "text": "#1f66b5"},
+             "dark":  {"accent": "#5aa6f4", "hover": "#76b6f7", "ink": "#0a1420", "soft": "#172a3f", "text": "#8cc3f8"}},
+  "teal":   {"label": "青碧",
+             "light": {"accent": "#1a8f9c", "hover": "#147b87", "ink": "#ffffff", "soft": "#ddf1f3", "text": "#126a74"},
+             "dark":  {"accent": "#43c2cf", "hover": "#66cfd9", "ink": "#051a1c", "soft": "#12343a", "text": "#8adbe3"}},
+  "green":  {"label": "松绿",
+             "light": {"accent": "#2c9566", "hover": "#237f56", "ink": "#ffffff", "soft": "#dff2e9", "text": "#1d6e4b"},
+             "dark":  {"accent": "#4cc38f", "hover": "#6bd0a4", "ink": "#06180f", "soft": "#15332a", "text": "#8ddcb9"}},
+  "fox":    {"label": "狐橙",
+             "light": {"accent": "#d0691f", "hover": "#b95b18", "ink": "#ffffff", "soft": "#fbeadc", "text": "#9a4c14"},
+             "dark":  {"accent": "#f29a54", "hover": "#f5ad70", "ink": "#1f1206", "soft": "#3a2414", "text": "#f7bf8e"}},
+  "rose":   {"label": "玫红",
+             "light": {"accent": "#cc4f75", "hover": "#b74166", "ink": "#ffffff", "soft": "#fbe5ec", "text": "#a3385a"},
+             "dark":  {"accent": "#ef7f9f", "hover": "#f397b1", "ink": "#240a12", "soft": "#3d1c27", "text": "#f6b0c4"}},
+  "violet": {"label": "藤紫",
+             "light": {"accent": "#7b61d1", "hover": "#6a50c0", "ink": "#ffffff", "soft": "#ece7fa", "text": "#5a43a8"},
+             "dark":  {"accent": "#a08cf0", "hover": "#b3a2f3", "ink": "#120c24", "soft": "#2a2448", "text": "#c4b8f6"}}
+}

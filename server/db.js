@@ -128,6 +128,8 @@ ensureColumn("settings", "studyMix", "TEXT NOT NULL DEFAULT 'mixed'");
 ensureColumn("settings", "book", "TEXT NOT NULL DEFAULT ''");
 // 1 = words labelled vulgar/offensive may appear among new study words
 ensureColumn("settings", "includeSensitive", "INTEGER NOT NULL DEFAULT 0");
+// shared accent colour (FoxWords web and FoxWords Lens); "" = the theme's own
+ensureColumn("settings", "accent", "TEXT NOT NULL DEFAULT ''");
 // 1 when the learner marked the word "太简单"; it then never shows up again
 ensureColumn("word_stats", "tooEasy", "INTEGER NOT NULL DEFAULT 0");
 

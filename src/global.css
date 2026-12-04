@@ -2415,6 +2415,41 @@ mark {
   border-radius: 999px;
 }
 
+/* Accent colour choice (shared with FoxWords Lens) */
+.accent-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.accent-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 52px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.accent-option:hover { background: var(--bg-soft); }
+.accent-option:focus-visible { outline: none; box-shadow: var(--focus); }
+.accent-option__dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.accent-option.is-on .accent-option__dot {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-2);
+  transform: scale(1.04);
+}
+.accent-option.is-on { color: var(--text); }
+
 .theme-option--light .theme-option__swatch { background: #f4f7fb; border: 1px solid #e1e8f0; }
 .theme-option--light .theme-option__swatch span { background: #3a8ee6; }
 .theme-option--dark .theme-option__swatch { background: #151c25; border: 1px solid #263140; }

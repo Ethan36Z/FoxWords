@@ -1,7 +1,9 @@
 // src/SettingsPage.jsx
 import { useEffect, useState } from "react";
 import { API_BASE } from "./apiBase";
-import { effectiveTheme, loadAppearance, saveAppearance, systemPrefersDark } from "./appearance";
+import {
+  ACCENTS, ACCENT_OPTIONS, applyAccent, effectiveTheme, loadAccent, loadAppearance, saveAppearance, systemPrefersDark,
+} from "./appearance";
 
 const THEME_OPTIONS = [
   { value: "light", label: "白天", icon: "☀️" },
@@ -55,6 +57,26 @@ function AppearanceSettings() {
 
   const shown = a.followSystem ? (systemDark ? "dark" : "light") : effectiveTheme(a);
 
+  const [accent, setAccent] = useState(loadAccent);
+  const [accentNote, setAccentNote] = useState("");
+  const chooseAccent = async (value) => {
+    setAccent(value);
+    applyAccent(value);
+    try {
+      const res = await fetch(API_BASE + "/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accent: value }),
+      });
+      setAccentNote(res.ok ? "" : "已在本页面使用，但没能保存到服务器，FoxWords Lens 暂时不会跟随。");
+    } catch {
+      setAccentNote("已在本页面使用，但没能保存到服务器，FoxWords Lens 暂时不会跟随。");
+    }
+  };
+  const mode = shown === "dark" ? "dark" : "light";
+  const swatch = (value) =>
+    value ? ACCENTS[value][mode].accent : shown === "eye" ? "#5b8c5a" : ACCENTS.blue[mode].accent;
+
   return (
     <>
       <div className="settings-section settings-section--first">
@@ -99,6 +121,28 @@ function AppearanceSettings() {
         </div>
       </div>
 
+      <div className="settings-section">
+        <div className="label">强调色</div>
+        <div className="accent-options" role="radiogroup" aria-label="强调色">
+          {ACCENT_OPTIONS.map((o) => (
+            <button
+              key={o.value || "default"}
+              type="button"
+              role="radio"
+              aria-checked={accent === o.value}
+              aria-label={o.label}
+              className={`accent-option ${accent === o.value ? "is-on" : ""}`}
+              onClick={() => chooseAccent(o.value)}
+            >
+              <span className="accent-option__dot" style={{ background: swatch(o.value) }} aria-hidden="true" />
+              <span className="text-small">{o.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="text-small">按钮、高亮和进度使用这个颜色；FoxWords Lens 的选词高亮和释义也会跟随。</div>
+        {accentNote ? <div className="text-small">{accentNote}</div> : null}
+      </div>
+
       <div className="settings-section settings-switch-row">
         <div>
           <div className="label">白天 / 黑夜跟随系统</div>
@@ -121,7 +165,7 @@ function AppearanceSettings() {
           <span />
         </button>
       </div>
-      <p className="text-small">外观设置会立即生效，只保存在当前浏览器。</p>
+      <p className="text-small">外观设置会立即生效。主题和字体只保存在当前浏览器；强调色保存在 FoxWords 里，各设备和 Lens 共用。</p>
     </>
   );
 }

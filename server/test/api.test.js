@@ -13,6 +13,7 @@ process.env.SETTINGS_FILE = path.join(tmpDir, "no-legacy-settings.json");
 const app = require("../index");
 const db = require("../db");
 const { importDictionary } = require("../import_dictionary");
+const ACCENTS = require("../accents.json");
 
 let server;
 let base;
@@ -105,18 +106,47 @@ test("dictionary import: cleans text and fake examples", () => {
 
 test("settings: defaults, save, clamp, partial update", async () => {
   const initial = await api("GET", "/api/settings");
-  assert.deepEqual(initial.body, { exampleFirst: true, dailyGoal: 20, studyMix: "mixed", book: "", includeSensitive: false });
+  assert.deepEqual(initial.body, { exampleFirst: true, dailyGoal: 20, studyMix: "mixed", book: "", includeSensitive: false,
+    accent: "", accentColors: ACCENTS.blue });
 
   await api("PUT", "/api/settings", { exampleFirst: false, dailyGoal: 9999, studyMix: "review", book: "zk", includeSensitive: true });
   const saved = await api("GET", "/api/settings");
-  assert.deepEqual(saved.body, { exampleFirst: false, dailyGoal: 500, studyMix: "review", book: "zk", includeSensitive: true });
+  assert.deepEqual(saved.body, { exampleFirst: false, dailyGoal: 500, studyMix: "review", book: "zk", includeSensitive: true,
+    accent: "", accentColors: ACCENTS.blue });
 
   // Only changing dailyGoal keeps the rest; unknown values are ignored
   await api("PUT", "/api/settings", { dailyGoal: 5, studyMix: "bogus", book: "klingon", includeSensitive: "yes" });
   const partial = await api("GET", "/api/settings");
-  assert.deepEqual(partial.body, { exampleFirst: false, dailyGoal: 5, studyMix: "review", book: "zk", includeSensitive: true });
+  assert.deepEqual(partial.body, { exampleFirst: false, dailyGoal: 5, studyMix: "review", book: "zk", includeSensitive: true,
+    accent: "", accentColors: ACCENTS.blue });
 
   await api("PUT", "/api/settings", { book: "", includeSensitive: false });
+});
+
+test("settings: shared accent colour for the web app and Lens", async () => {
+  const put = await api("PUT", "/api/settings", { accent: "fox" });
+  assert.equal(put.body.accent, "fox");
+  const got = await api("GET", "/api/settings");
+  assert.equal(got.body.accent, "fox");
+  assert.deepEqual(got.body.accentColors, ACCENTS.fox);
+  assert.equal(got.body.dailyGoal, 5);                       // other settings untouched
+  await api("PUT", "/api/settings", { accent: "neon" });       // unknown: ignored
+  assert.equal((await api("GET", "/api/settings")).body.accent, "fox");
+  await api("PUT", "/api/settings", { accent: "" });           // back to the theme's own
+  const back = await api("GET", "/api/settings");
+  assert.equal(back.body.accent, "");
+  assert.deepEqual(back.body.accentColors, ACCENTS.blue);
+});
+
+test("accent palette: server copy equals the web app's src/accents.json", () => {
+  const web = path.join(__dirname, "../../src/accents.json");
+  if (!fs.existsSync(web)) return;                           // server-only checkout (Docker image)
+  assert.deepEqual(JSON.parse(fs.readFileSync(web, "utf8")), ACCENTS);
+  for (const [name, a] of Object.entries(ACCENTS)) {
+    for (const mode of ["light", "dark"]) {
+      for (const k of ["accent", "hover", "ink", "soft", "text"]) assert.match(a[mode][k], /^#[0-9a-f]{6}$/, `${name}.${mode}.${k}`);
+    }
+  }
 });
 
 test("dictionary: prefix matches come first", async () => {

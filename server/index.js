@@ -181,16 +181,23 @@ const BOOK_IDS = BOOKS.map((b) => b.id);
 // SQL condition: the dictionary row d belongs to the book bound as ?
 const IN_BOOK = "(? = '' OR (' ' || d.tags || ' ') LIKE '% ' || ? || ' %')";
 
+// Accent colours shared by the web app and FoxWords Lens (same file as src/accents.json)
+const ACCENTS = require("./accents.json");
+
 function readSettings() {
   const row = db
-    .prepare("SELECT exampleFirst, dailyGoal, studyMix, book, includeSensitive FROM settings WHERE id = 1")
+    .prepare("SELECT exampleFirst, dailyGoal, studyMix, book, includeSensitive, accent FROM settings WHERE id = 1")
     .get();
+  const accent = ACCENTS[row.accent] ? row.accent : "";
   return {
     exampleFirst: Boolean(row.exampleFirst),
     dailyGoal: row.dailyGoal,
     studyMix: STUDY_MIXES.includes(row.studyMix) ? row.studyMix : "mixed",
     book: BOOK_IDS.includes(row.book) ? row.book : "",
     includeSensitive: Boolean(row.includeSensitive),
+    accent,
+    // resolved colours for clients without the palette (Lens): "" = blue
+    accentColors: ACCENTS[accent || "blue"],
   };
 }
 
@@ -218,11 +225,16 @@ app.put("/api/settings", (req, res) => {
       incoming.book === "" || BOOK_IDS.includes(incoming.book) ? incoming.book : current.book;
     const includeSensitive =
       typeof incoming.includeSensitive === "boolean" ? incoming.includeSensitive : current.includeSensitive;
+    const accent =
+      incoming.accent === "" || (typeof incoming.accent === "string" && ACCENTS[incoming.accent])
+        ? incoming.accent
+        : current.accent;
 
     db.prepare(
-      "UPDATE settings SET exampleFirst = ?, dailyGoal = ?, studyMix = ?, book = ?, includeSensitive = ? WHERE id = 1"
-    ).run(exampleFirst ? 1 : 0, dailyGoal, studyMix, book, includeSensitive ? 1 : 0);
-    res.json({ ok: true, exampleFirst, dailyGoal, studyMix, book, includeSensitive });
+      "UPDATE settings SET exampleFirst = ?, dailyGoal = ?, studyMix = ?, book = ?, includeSensitive = ?, accent = ? WHERE id = 1"
+    ).run(exampleFirst ? 1 : 0, dailyGoal, studyMix, book, includeSensitive ? 1 : 0, accent);
+    res.json({ ok: true, exampleFirst, dailyGoal, studyMix, book, includeSensitive, accent,
+               accentColors: ACCENTS[accent || "blue"] });
   } catch (err) {
     console.error("Failed to save settings:", err);
     res.status(500).json({ error: "Failed to save settings" });

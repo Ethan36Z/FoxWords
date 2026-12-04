@@ -12,6 +12,13 @@
         var a = JSON.parse(localStorage.getItem("foxwords_appearance") || "{}");
         if (a.followSystem === false && a.theme) document.documentElement.dataset.theme = a.theme;
         if (a.fontSize) document.documentElement.dataset.fontSize = a.fontSize;
+        // shared accent colour (src/appearance.js applyAccent)
+        var accent = localStorage.getItem("foxwords_accent"), css = localStorage.getItem("foxwords_accent_css");
+        if (accent && css) {
+          document.documentElement.dataset.accent = accent;
+          var st = document.createElement("style"); st.id = "foxwords-accent"; st.textContent = css;
+          document.head.appendChild(st);
+        }
       } catch (e) {}
     </script>
   </head>
